@@ -59,7 +59,11 @@ A shell prompt also needs a line editor that accounts for the chosen span. This 
 
 ## Background
 
-This project grew out of [a discussion with kitty’s maintainer](https://github.com/kovidgoyal/kitty/issues/11160#issuecomment-7977884349). The [original prototype](https://github.com/LitoMore/terminal-font-aware-cell-widths) lets a modified terminal measure glyphs. Here the application chooses the width and sends it to an unmodified terminal with OSC 66.
+In [Font-Aware Cell Widths](https://github.com/LitoMore/terminal-font-aware-cell-widths), I patched Kitty to measure each icon and decide how many columns it needed. [Kitty’s maintainer pointed out](https://github.com/kovidgoyal/kitty/issues/11160#issuecomment-7977884349) that a program running over SSH may never see the local font. How could it know where to draw the next character?
+
+That question led to **Font-Provided Cell Widths**. The font suggests a width, the application chooses it, and Kitty receives the same number the application used for layout. The two repositories keep both approaches runnable.
+
+[Read the design history and open questions](docs/BACKGROUND.md).
 
 ## Development
 
