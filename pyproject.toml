@@ -1,0 +1,7 @@
+[project]
+name = "terminal-font-provided-cell-widths"
+version = "0.1.0"
+license = "MIT"
+description = "Read cell widths from Simple Icons Code and render icons in one to seven columns using OSC 66."
+requires-python = ">=3.13"
+dependencies = ["fonttools==4.69.1"]

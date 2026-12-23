@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#080e15" />
+    <style>
+      /* Keep the first paint dark even before the Vite stylesheet arrives. */
+      :root {
+        color-scheme: dark;
+        background: #080e15;
+        color: #e5eef7;
+      }
+    </style>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="author" content="LitoMore" />
+    <title>Font-Provided Cell Widths for Terminals · WebAssembly Playground</title>
+    <meta
+      name="description"
+      content="Explore Simple Icons Code 7. Read advance widths from the font and try explicit OSC 66 widths from one to seven columns."
+    />
+    <link rel="canonical" href="https://litomore.github.io/terminal-font-provided-cell-widths/" />
+    <meta name="robots" content="max-image-preview:large" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Font-Provided Cell Widths for Terminals" />
+    <meta property="og:url" content="https://litomore.github.io/terminal-font-provided-cell-widths/" />
+    <meta property="og:title" content="Font-Provided Cell Widths for Terminals · WebAssembly Playground" />
+    <meta
+      property="og:description"
+      content="Explore Simple Icons Code 7. Read advance widths from the font and try explicit OSC 66 widths from one to seven columns."
+    />
+    <meta property="og:image" content="https://litomore.github.io/terminal-font-provided-cell-widths/social-preview.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="The Go logo occupies five cells between the letters A and B." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Font-Provided Cell Widths for Terminals · WebAssembly Playground" />
+    <meta
+      name="twitter:description"
+      content="Explore Simple Icons Code 7. Read advance widths from the font and try explicit OSC 66 widths from one to seven columns."
+    />
+    <meta name="twitter:image" content="https://litomore.github.io/terminal-font-provided-cell-widths/social-preview.png" />
+    <meta name="twitter:image:alt" content="The Go logo occupies five cells between the letters A and B." />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Font-Provided Cell Widths for Terminals · WebAssembly Playground",
+        "url": "https://litomore.github.io/terminal-font-provided-cell-widths/",
+        "image": "https://litomore.github.io/terminal-font-provided-cell-widths/social-preview.png",
+        "description": "Explore Simple Icons Code 7. Read advance widths from the font and try explicit OSC 66 widths from one to seven columns.",
+        "applicationCategory": "DeveloperApplication",
+        "browserRequirements": "Requires JavaScript and WebAssembly",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "author": { "@type": "Person", "name": "LitoMore", "url": "https://github.com/LitoMore" },
+        "about": "https://github.com/LitoMore/terminal-font-provided-cell-widths"
+      }
+    </script>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111821'/%3E%3Cpath d='M6 9l7 7-7 7m10-1h10' stroke='%235aecd7' stroke-width='3' fill='none'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none">
+      <defs>
+        <symbol id="copy-icon" viewBox="0 0 24 24">
+          <rect x="8" y="8" width="13" height="13" rx="2" />
+          <path d="M15 5V3H3v12h2" />
+        </symbol>
+        <symbol id="help-icon" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9.5" />
+          <path d="M9 9a3 3 0 1 1 5 2.2c-1.5 1-2 1.6-2 2.8m0 3v.2" />
+        </symbol>
+      </defs>
+    </svg>
+    <header>
+      <div class="wrap header">
+        <a class="brand" href="#code"
+          ><svg viewBox="0 0 38 34" aria-hidden="true">
+            <rect width="38" height="34" rx="8" fill="#143132" stroke="none" />
+            <path
+              d="M8 10l7 7-7 7m11-1h11"
+              stroke="#65f3d5"
+              stroke-width="2.6"
+            /></svg
+          >Font-Provided Cell Widths for Terminals</a
+        >
+        <div class="header-actions">
+          <button class="quiet" id="help" aria-label="How it works">
+            <svg aria-hidden="true"><use href="#help-icon" /></svg>
+            <span>How it works</span>
+          </button>
+          <a
+            class="repository"
+            href="https://github.com/LitoMore/terminal-font-provided-cell-widths"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View source on GitHub"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M14 4h6v6M20 4 10 14M10 5H4v15h15v-6" />
+            </svg>
+            <span>GitHub</span>
+          </a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <noscript>
+        <h1>Font-Provided Cell Widths for Terminals</h1>
+        <p>
+          Simple Icons Code 7 encodes recommended widths as half-em steps.
+          Applications choose a width and send it with OSC 66.
+        </p>
+        <p>
+          Enable JavaScript and WebAssembly to try the demos, or
+          <a href="https://github.com/LitoMore/terminal-font-provided-cell-widths#motivation">see the illustrated examples on GitHub</a>.
+        </p>
+      </noscript>
+      <div id="loading" role="status">
+        Loading WebAssembly and font outlines…
+      </div>
+      <div id="app" hidden>
+        <section id="code">
+          <div class="intro">
+            <div>
+              <h1>Simple Icons Code 7</h1>
+              <p>Select an icon to compare two cells with the width suggested by the font.</p>
+            </div>
+          </div>
+          <div id="code-icons" role="group" aria-label="Choose an icon"></div>
+          <div class="layout">
+            <div class="terminal">
+              <div class="prompt-row">
+                <div class="rowcap"><span>TWO-CELL COMPARISON</span><span>w=2</span></div>
+                <canvas id="code-fixed" width="1020" height="216"></canvas>
+              </div>
+              <div class="prompt-row">
+                <div class="rowcap"><span>FONT-PROVIDED WIDTH</span><output id="code-width"></output></div>
+                <canvas id="code-sized" width="1020" height="216"></canvas>
+              </div>
+            </div>
+            <aside>
+              <div class="kicker">Font metrics</div>
+              <div class="inbody" aria-live="polite">
+                <div class="spread"><h2 id="code-name"></h2><span class="tag" id="code-point"></span></div>
+                <dl>
+                  <div><dt>Advance width</dt><dd id="code-advance"></dd></div>
+                  <div><dt>Half an em</dt><dd id="code-step"></dd></div>
+                  <div><dt>Position of B</dt><dd id="code-next"></dd></div>
+                </dl>
+                <button class="copy" id="copy-code">Copy character</button>
+                <div class="breakdown">
+                  <code id="code-command"></code>
+                  <button class="quiet" id="copy-command"><svg aria-hidden="true"><use href="#copy-icon" /></svg>Copy command</button>
+                </div>
+              </div>
+            </aside>
+          </div>
+          <p class="hint">
+            Each half-em step represents one column in this font. Try AMG to see how a wide logo fits seven columns.
+            The command needs Bash or Zsh and <a href="https://github.com/LitoMore/terminal-font-provided-cell-widths#try-it-in-kitty">Kitty configured for Code 7</a>.
+          </p>
+        </section>
+        <footer>
+          <span
+            >Built by
+            <a
+              href="https://github.com/LitoMore"
+              rel="author noopener noreferrer"
+              target="_blank"
+              >LitoMore</a
+            ></span
+          >
+          <span
+            ><i></i> WebAssembly Playground ·
+            <button id="licenses">Notices</button></span
+          >
+        </footer>
+      </div>
+    </main>
+    <dialog id="guide">
+      <button id="close" aria-label="Close">×</button>
+      <h2>How it works</h2>
+      <p>
+        Code reads the horizontal advance from Simple Icons Code 7 and divides
+        it by half an em. The application uses this count to lay out the row
+        and sends an explicit width from 1 to 7 with OSC 66.
+      </p>
+      <h3>Read the grid</h3>
+      <p>
+        The first row reserves two cells for every icon. The second uses
+        the font’s suggestion. Go has an advance of 3,000 units. At 600 units
+        per cell it takes five columns, so B starts in column seven.
+      </p>
+      <h3>Try it in Kitty</h3>
+      <p>
+        Copy character gives you one Unicode character. Copy command includes
+        the explicit width. Both require the matching font. Actual cell
+        proportions depend on the terminal configuration.
+      </p>
+    </dialog>
+    <dialog id="credits">
+      <button aria-label="Close" id="dismiss">×</button>
+      <h2>Notices</h2>
+      <pre></pre>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

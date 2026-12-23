@@ -1,0 +1,11 @@
+build/
+# Local Kitty source checkouts.
+/kitty/
+.DS_Store
+.venv/
+.ruff_cache/
+__pycache__/
+
+web/target/
+web/node_modules/
+web/site/generated/
