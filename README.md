@@ -14,6 +14,19 @@ I wanted the Go logo in my shell prompt to be as easy to read as the version num
 
 [Simple Icons Code](https://github.com/simple-icons/simple-icons-font/pull/250) rounds glyph advances to half-em steps. **Simple Icons Code 7** is a local variant for single-row terminal output. It keeps each icon within one to seven steps so an application can use the existing OSC 66 width range. Wide wordmarks like AMG shrink proportionally to fit.
 
+The first demo assumed that one column always measured half an em. Then I added a cell width control to the [Simple Icons font generator](https://simpleicons.org/font?style=code&maxCells=7&slug=go). If someone changed that setting, how would the application know? Code 7 now records the width of one cell in the font itself, using an experimental record called [Simple Icons Font Metadata (`SIFM`)](docs/SIFM.md).
+
+## Look up an icon by slug
+
+From the repository root, run this command with [uv](https://docs.astral.sh/uv/). It reads the bundled font without installing it or starting Kitty.
+
+```sh
+uv run --locked python demo/osc66.py --lookup github
+# github U+EE68 w=2
+```
+
+The font carries a [slug-to-Unicode map](docs/SIFM.md#look-up-a-slug) for all 3,478 icons. An application can ask for `github` and get the assignment for the exact file it opened. Try `gitcode` and `atomgit` to see two different characters that share one glyph.
+
 ## Try it in Kitty
 
 With [Kitty](https://sw.kovidgoyal.net/kitty/) and [uv](https://docs.astral.sh/uv/) installed, run this from the repository root on macOS or Linux.
@@ -44,7 +57,7 @@ Counting from column 1, `B` lands in column 7 after Go and column 9 after AMD or
 
 The [font builder](font/build_code.py) reads the half-em advances in Simple Icons Code. It caps each recommendation at seven columns, scales the outline uniformly if needed and centers it in the available space. The resulting font preserves all 3,478 code points.
 
-The [example application](demo/osc66.py) reads each advance from the font’s OpenType `hmtx` table. In this font, one em is 1,200 design units. Each 600-unit step suggests one column. This convention is specific to this font.
+The [example application](demo/osc66.py) looks up `go` in `SIFM.icons`, finds the glyph for `U+EE86` in `cmap` and reads its advance from `hmtx`. The private `SIFM` record in the OpenType [`meta` table](https://learn.microsoft.com/en-us/typography/opentype/spec/meta) supplies the divisor. For Go, **3,000 units ÷ 600 units per cell = 5 cells**. The [playground](docs/WEB.md) makes the same calculation from an eight-icon subset.
 
 | Icon | Character | Advance | OSC 66 |
 | --- | --- | ---: | --- |
@@ -63,7 +76,7 @@ In [Font-Aware Cell Widths](https://github.com/LitoMore/terminal-font-aware-cell
 
 That question led to **Font-Provided Cell Widths**. The font suggests a width, the application chooses it, and Kitty receives the same number the application used for layout. The two repositories keep both approaches runnable.
 
-[Read the design history and open questions](docs/BACKGROUND.md).
+[Read the design history and open questions](docs/BACKGROUND.md) or [inspect the metadata in the bundled font](docs/SIFM.md#inspect-the-font).
 
 ## Development
 

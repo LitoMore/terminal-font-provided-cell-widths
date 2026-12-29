@@ -56,11 +56,21 @@ export function codeDemo({
     el('code-name').textContent = name
     el('code-point').textContent = g.code
     el('code-advance').textContent = g.advance + ' units'
-    el('code-step').textContent = g.em / 2 + ' units'
+    el('code-step').textContent = g.cellWidth + ' units'
+    el('code-formula').textContent =
+      g.advance +
+      ' ÷ ' +
+      g.cellWidth +
+      ' = ' +
+      g.cols +
+      (g.cols === 1 ? ' cell' : ' cells')
     el('code-width').textContent = 'w=' + g.cols
     el('code-next').textContent = 'Column ' + (g.cols + 2)
-    const command =
-      "printf '\\033]66;w=" + g.cols + ';\\u' + g.code.slice(2) + "\\a\\n'"
+    const char =
+      g.cp <= 0xffff
+        ? '\\u' + g.code.slice(2)
+        : '\\U' + g.code.slice(2).padStart(8, '0')
+    const command = "printf '\\033]66;w=" + g.cols + ';' + char + "\\a\\n'"
     el('code-command').textContent = command
     el('copy-command').onclick = () => copy(command)
     el('copy-code').onclick = () => copy(g.text)

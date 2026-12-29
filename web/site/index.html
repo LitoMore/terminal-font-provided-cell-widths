@@ -114,7 +114,7 @@
       <noscript>
         <h1>Font-Provided Cell Widths for Terminals</h1>
         <p>
-          Simple Icons Code 7 encodes recommended widths as half-em steps.
+          Simple Icons Code 7 records the cell width in its SIFM metadata.
           Applications choose a width and send it with OSC 66.
         </p>
         <p>
@@ -151,7 +151,7 @@
                 <div class="spread"><h2 id="code-name"></h2><span class="tag" id="code-point"></span></div>
                 <dl>
                   <div><dt>Advance width</dt><dd id="code-advance"></dd></div>
-                  <div><dt>Half an em</dt><dd id="code-step"></dd></div>
+                  <div><dt>Cell width</dt><dd id="code-step"></dd></div>
                   <div><dt>Position of B</dt><dd id="code-next"></dd></div>
                 </dl>
                 <button class="copy" id="copy-code">Copy character</button>
@@ -163,7 +163,7 @@
             </aside>
           </div>
           <p class="hint">
-            Each half-em step represents one column in this font. Try AMG to see how a wide logo fits seven columns.
+            <strong id="code-formula"></strong>. Divide the glyph advance by the cell width in the font’s SIFM record.
             The command needs Bash or Zsh and <a href="https://github.com/LitoMore/terminal-font-provided-cell-widths#try-it-in-kitty">Kitty configured for Code 7</a>.
           </p>
         </section>
@@ -188,9 +188,19 @@
       <button id="close" aria-label="Close">×</button>
       <h2>How it works</h2>
       <p>
-        Code reads the horizontal advance from Simple Icons Code 7 and divides
-        it by half an em. The application uses this count to lay out the row
-        and sends an explicit width from 1 to 7 with OSC 66.
+        How many columns does a 3,000-unit logo need? That depends on the
+        width of one cell. The first demo assumed half an em, but the
+        <a href="https://simpleicons.org/font?style=code&amp;maxCells=7&amp;slug=go">font generator</a>
+        lets you change it.
+      </p>
+      <p>
+        This experiment gives Simple Icons Code 7 a private record called
+        <a href="https://github.com/LitoMore/terminal-font-provided-cell-widths/blob/main/docs/SIFM.md">SIFM</a>
+        in the OpenType <code>meta</code> table. The playground looks up the
+        selected icon by slug, such as <code>github</code>, to find its Unicode
+        character in that font. It divides each
+        advance from <code>hmtx</code> by the recorded cell width. The app
+        uses the result for layout and requests the same span with OSC 66.
       </p>
       <h3>Read the grid</h3>
       <p>

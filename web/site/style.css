@@ -445,6 +445,7 @@ pre {
   gap: 12px;
 }
 #code-width,
+#guide a,
 #code .hint a {
   color: var(--aqua);
 }

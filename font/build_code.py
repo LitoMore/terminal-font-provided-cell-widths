@@ -1,14 +1,37 @@
 """Build the seven-cell Simple Icons Code variant from the original Code face."""
 
+import json
 from pathlib import Path
 
 from fontTools.misc.roundTools import otRound
-from fontTools.ttLib import TTFont
+from fontTools.ttLib import TTFont, newTable
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "Resources/SimpleIcons-Code.ttf"
 OUTPUT = ROOT / "font/SimpleIconsCode7-Regular.ttf"
 FAMILY = "Simple Icons Code 7"
+VERSION = "16.41.0"
+CATALOG = ROOT / f"Resources/simple-icons-{VERSION}.json"
+MAX_CELLS = 7
+
+
+def write_sifm(font, record):
+    """Describe the icons actually present, including after subsetting."""
+    points = font.getBestCmap()
+    codes = {f"U+{cp:04X}" for cp in points}
+    icons = {slug: code for slug, code in record["icons"].items() if code in codes}
+    if len(icons) != len(points) or set(icons.values()) != codes:
+        raise ValueError("SIFM needs exactly one slug per mapped code point")
+    record = {
+        **record,
+        "icons": icons,
+        "iconCount": len(points),
+        "unicodeStart": f"U+{min(points):04X}",
+        "unicodeEnd": f"U+{max(points):04X}",
+    }
+    if "meta" not in font:
+        font["meta"] = newTable("meta")
+    font["meta"].data["SIFM"] = json.dumps(record, separators=(",", ":")).encode()
 
 
 def apply_menlo_metrics(font):
@@ -41,7 +64,7 @@ def build(output=OUTPUT):
         columns, remainder = divmod(metrics[name][0], step)
         if remainder or columns < 1:
             raise ValueError(f"Expected a positive half-em advance for {name}")
-        advance = min(7, columns) * step
+        advance = min(MAX_CELLS, columns) * step
         # Some source bounding boxes include extra rounding margins.
         glyph.recalcBounds(font["glyf"])
         width = glyph.xMax - glyph.xMin
@@ -62,15 +85,31 @@ def build(output=OUTPUT):
     names = {
         1: FAMILY,
         2: "Regular",
-        3: FAMILY + " Regular 16.41.0",
+        3: f"{FAMILY} Regular {VERSION}",
         4: FAMILY,
         6: "SimpleIconsCode7-Regular",
-        10: "Local Simple Icons Code variant based on Simple Icons Code 16.41.0. "
+        10: f"Local Simple Icons Code variant based on Simple Icons Code {VERSION}. "
         "One to seven half-em steps per icon for OSC 66.",
     }
     for record in font["name"].names:
         if record.nameID in names:
             record.string = names[record.nameID].encode(record.getEncoding())
+    # A shared glyph can have several code points but only one glyph name.
+    icons = json.loads(CATALOG.read_text(encoding="utf-8"))
+    if len(icons) != len(font.getBestCmap()):
+        raise ValueError("Catalog does not match the source font")
+    write_sifm(
+        font,
+        {
+            "schemaVersion": 1,
+            "version": VERSION,
+            "variant": "code",
+            "unitsPerEm": em,
+            "cellWidth": step,
+            "maxCells": MAX_CELLS,
+            "icons": icons,
+        },
+    )
     font.save(output)
 
 

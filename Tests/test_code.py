@@ -1,16 +1,109 @@
 """The packaged font, demo and source Code character map must agree."""
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
 
 from fontTools.ttLib import TTFont
 
-from demo.osc66 import FONT, samples, sized, two_cells
-from font.build_code import FAMILY, SOURCE, build
+from demo.osc66 import FONT, lookup, read_sifm, samples, sized, two_cells
+from font.build_code import CATALOG, FAMILY, SOURCE, build, write_sifm
 
 
 class TestCode(unittest.TestCase):
+    def test_sifm(self):
+        with TTFont(FONT) as font:
+            record = json.loads(font["meta"].data["SIFM"])
+            icons = record.pop("icons")
+            self.assertEqual(icons, json.loads(CATALOG.read_text(encoding="utf-8")))
+            self.assertEqual(
+                record,
+                {
+                    "schemaVersion": 1,
+                    "version": "16.41.0",
+                    "variant": "code",
+                    "iconCount": 3478,
+                    "unicodeStart": "U+EA01",
+                    "unicodeEnd": "U+F796",
+                    "unitsPerEm": 1200,
+                    "cellWidth": 600,
+                    "maxCells": 7,
+                },
+            )
+            points = font.getBestCmap()
+            self.assertEqual(record["iconCount"], len(points))
+            self.assertEqual(record["unicodeStart"], f"U+{min(points):04X}")
+            self.assertEqual(record["unicodeEnd"], f"U+{max(points):04X}")
+            self.assertEqual(len(icons), len(points))
+            self.assertEqual(set(icons.values()), {f"U+{cp:04X}" for cp in points})
+
+    def test_lookup_by_slug(self):
+        with TTFont(FONT) as font:
+            record = read_sifm(font)
+            self.assertEqual(lookup(font, record, "github"), ("\uee68", 2))
+            self.assertEqual(lookup(font, record, "atomgit"), ("\ueafa", 2))
+            self.assertEqual(lookup(font, record, "gitcode"), ("\uee64", 2))
+            cmap = font.getBestCmap()
+            self.assertEqual(cmap[0xEAFA], cmap[0xEE64])
+            for slug, code in record["icons"].items():
+                char, width = lookup(font, record, slug)
+                self.assertEqual(f"U+{ord(char):04X}", code)
+                self.assertIn(width, range(1, 8))
+            for invalid in (None, "U+0041", "U+EE68x", 61032):
+                with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                    lookup(font, {**record, "icons": {"github": invalid}}, "github")
+            with self.assertRaises(ValueError):
+                lookup(font, record, "missing-slug")
+
+    def test_missing_or_duplicate_catalog_entry(self):
+        with TTFont(FONT) as font:
+            record = read_sifm(font)
+            del record["icons"]["go"]
+            with self.assertRaises(ValueError):
+                write_sifm(font, record)
+            record["icons"]["go"] = record["icons"]["github"]
+            with self.assertRaises(ValueError):
+                write_sifm(font, record)
+
+    def test_custom_cell_and_legacy_grid(self):
+        with tempfile.TemporaryDirectory() as directory, TTFont(FONT) as font:
+            path = Path(directory) / FONT.name
+            record = json.loads(font["meta"].data.pop("SIFM"))
+            font["meta"].data["TEST"] = b"unrelated"
+            legacy = read_sifm(font)
+            self.assertEqual(legacy, {"cellWidth": 600, "maxCells": 7})
+            self.assertEqual(lookup(font, legacy, "github"), ("\uee68", 2))
+            with self.assertRaises(ValueError):
+                lookup(font, legacy, "atomgit")
+            write_sifm(font, {**record, "cellWidth": 500})
+            self.assertEqual(font["meta"].data["TEST"], b"unrelated")
+            for name, (advance, bearing) in font["hmtx"].metrics.items():
+                font["hmtx"][name] = (advance // 600 * 500, bearing)
+            font.save(path)
+            self.assertEqual(list(samples(path)), list(samples()))
+            del font["meta"]
+            self.assertEqual(read_sifm(font), legacy)
+
+    def test_invalid_sifm_never_falls_back(self):
+        with TTFont(FONT) as font:
+            record = json.loads(font["meta"].data["SIFM"])
+            for changes in (
+                {"cellWidth": 0},
+                {"cellWidth": True},
+                {"cellWidth": 1.5},
+                {"schemaVersion": 2},
+                {"unitsPerEm": 2048},
+                {"maxCells": 8},
+                {"variant": "fit"},
+            ):
+                with self.subTest(changes=changes), self.assertRaises(ValueError):
+                    write_sifm(font, {**record, **changes})
+                    read_sifm(font)
+            font["meta"].data["SIFM"] = b"{"
+            with self.assertRaises(ValueError):
+                read_sifm(font)
+
     def test_rebuild(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / FONT.name

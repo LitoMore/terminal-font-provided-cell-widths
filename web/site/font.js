@@ -1,5 +1,6 @@
 import wasmURL from './generated/terminal-font-provided-cell-widths.wasm?url'
 import manifestURL from './generated/demo.json?url'
+import { codeGrid, iconCode, readSifm } from './sifm.js'
 
 export async function load() {
   let current
@@ -27,9 +28,10 @@ export async function load() {
   ])
   const wasm = instance.exports,
     cache = new Map()
+  const metadata = readSifm(wasm)
   function codeGlyph(name) {
     if (cache.has(name)) return cache.get(name)
-    const cp = data.code[name]
+    const cp = iconCode(metadata, data.code[name])
     current = new Path2D()
     if (!cp || !wasm.code_outline(cp)) throw new Error('Missing glyph ' + name)
     const [left, right, top, bottom, asc, desc, em, advance] = Array.from(
@@ -37,8 +39,9 @@ export async function load() {
       (_, i) => wasm.metric(i),
     )
     const ink = right - left
-    const cols = advance / (em / 2)
-    if (!Number.isInteger(cols) || cols < 1 || cols > 7)
+    const { cellWidth, maxCells } = codeGrid(metadata, em)
+    const cols = advance / cellWidth
+    if (!Number.isInteger(cols) || cols < 1 || cols > maxCells)
       throw new Error('Invalid Code 7 advance for ' + name)
     const g = {
       cp,
@@ -51,6 +54,7 @@ export async function load() {
       desc,
       em,
       advance,
+      cellWidth,
       ink,
       cols,
       code: 'U+' + cp.toString(16).toUpperCase(),

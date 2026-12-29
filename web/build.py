@@ -13,21 +13,28 @@ WEB = ROOT / "web"
 BUILD = ROOT / "build"
 OUT = WEB / "site" / "generated"
 FONT = BUILD / "web-fonts"
-sys.path.insert(0, str(ROOT / "demo"))
-from osc66 import FONT as CODE_FONT, samples
+sys.path.insert(0, str(ROOT))
+from demo.osc66 import FONT as CODE_FONT
+from demo.osc66 import ICONS, read_sifm, samples
+from font.build_code import write_sifm
 
 
 def prepare_icons():
-    code = {label: ord(icon) for label, icon, _ in samples()}
+    points = {label: ord(icon) for label, icon, _ in samples()}
     font = TTFont(CODE_FONT, recalcTimestamp=False)
+    record = read_sifm(font)
     options = subset.Options()
+    options.no_subset_tables.append("meta")
     sub = subset.Subsetter(options)
-    sub.populate(unicodes=code.values())
+    sub.populate(unicodes=points.values())
     sub.subset(font)
-    if set(font.getBestCmap()) != set(code.values()):
+    if set(font.getBestCmap()) != set(points.values()):
         raise ValueError("Incomplete Code 7 subset")
+    if "icons" in record:
+        write_sifm(font, record)
     font.save(FONT / "code.ttf")
-    return {"code": code}
+    # Legacy subsets lose their glyph names and need the old numeric manifest.
+    return {"code": ICONS if "icons" in record else points}
 
 
 def main():

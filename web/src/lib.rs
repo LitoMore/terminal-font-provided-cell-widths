@@ -1,6 +1,26 @@
 //! WebAssembly Playground for the Font-Provided Cell Widths project.
 use std::cell::RefCell;
-use ttf_parser::{Face, OutlineBuilder, Rect};
+use ttf_parser::{Face, OutlineBuilder, RawFace, Rect, Tag};
+
+const FONT: &[u8] = include_bytes!("../../build/web-fonts/code.ttf");
+
+// The table lives in the same static subset as the glyph outlines.
+fn metadata() -> &'static [u8] {
+    RawFace::parse(FONT, 0)
+        .ok()
+        .and_then(|face| face.table(Tag::from_bytes(b"meta")))
+        .unwrap_or_default()
+}
+
+#[no_mangle]
+pub extern "C" fn meta_ptr() -> *const u8 {
+    metadata().as_ptr()
+}
+
+#[no_mangle]
+pub extern "C" fn meta_len() -> usize {
+    metadata().len()
+}
 
 #[cfg(target_arch = "wasm32")]
 #[link(wasm_import_module = "canvas")]
@@ -55,10 +75,7 @@ thread_local! {
 
 #[no_mangle]
 pub extern "C" fn code_outline(cp: u32) -> bool {
-    trace(
-        cp,
-        Face::parse(include_bytes!("../../build/web-fonts/code.ttf"), 0).ok(),
-    )
+    trace(cp, Face::parse(FONT, 0).ok())
 }
 
 fn trace(cp: u32, face: Option<Face<'static>>) -> bool {

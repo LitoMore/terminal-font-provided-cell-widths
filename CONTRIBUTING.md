@@ -14,9 +14,11 @@ make code-demo
 
 The checked-in [source font](Resources/SimpleIcons-Code.ttf) comes from the [Simple Icons Code proposal](https://github.com/simple-icons/simple-icons-font/pull/250), built with Simple Icons 16.41.0. It is a build input only. Use **Simple Icons Code 7** for the [demo](README.md#try-it-in-kitty). No sibling checkout or system font installation is required.
 
-The [builder](font/build_code.py) validates the source advances, limits them to seven half-em steps and centers the outlines between the scaled Menlo ascent and descent. See the [alignment comparison](docs/VERTICAL_ALIGNMENT.md) for the measurements. The tests verify a reproducible build, the full character map, bounds, aspect ratios and sample widths. FontTools may report two extra bytes in the source font’s post table.
+The [builder](font/build_code.py) validates the source advances, limits them to seven half-em steps and centers the outlines between the scaled Menlo ascent and descent. It writes the grid and icon coverage to [`meta.SIFM`](docs/SIFM.md). See the [alignment comparison](docs/VERTICAL_ALIGNMENT.md) for the measurements. The tests verify a reproducible build, metadata, the full character map, bounds, aspect ratios and sample widths. FontTools may report two extra bytes in the source font’s post table.
 
-To update the source, check the version and character assignments, rebuild the font and review the mappings in the README, terminal launcher and tests. Preserve the [license](Resources/SimpleIcons-LICENSE.md) and [disclaimer](Resources/DISCLAIMER.md).
+The [pinned slug map](Resources/simple-icons-16.41.0.json) comes from the same build's `font/simple-icons.json`. Keep each row's `slug` as the key and format its hexadecimal `code` as uppercase `U+XXXX`. Glyph names alone lose shared artwork such as GitCode and AtomGit.
+
+When updating the source, replace the font and slug map together, set `VERSION` in the builder, rebuild the font and review the mappings in the README, terminal launcher and tests. Preserve the [license](Resources/SimpleIcons-LICENSE.md) and [disclaimer](Resources/DISCLAIMER.md).
 
 ## Check the terminal demo
 
@@ -34,7 +36,7 @@ npm --prefix web ci
 npm --prefix web run dev
 ```
 
-Open the URL printed by Vite. The [asset builder](web/build.py) subsets Code 7 to the eight icons used by the terminal demo. It passes the names and code points to the browser. WebAssembly reads advances directly from the subset. After changing Rust, Python or font sources, rerun `npm --prefix web run assets`.
+Open the URL printed by Vite. The [asset builder](web/build.py) subsets Code 7 to the eight icons used by the terminal demo and updates the count and bounds in `SIFM`. The browser reads the cell width and advances from the subset. After changing Rust, Python or font sources, rerun `npm --prefix web run assets`.
 
 ## Test and package
 

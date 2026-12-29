@@ -1,6 +1,8 @@
 # WebAssembly Playground
 
-[Open the playground](https://litomore.github.io/terminal-font-provided-cell-widths/#code) and select an icon. The first row places it in two cells. The second uses the number of half-em steps in its Simple Icons Code 7 advance. The browser reads that value directly from a subset of the font.
+[Open the playground](https://litomore.github.io/terminal-font-provided-cell-widths/#code) and select an icon. The first row places it in two cells. The second divides the glyph advance by the cell width declared in [Simple Icons Font Metadata](SIFM.md). The calculation below the grid changes with your selection.
+
+The browser gets the eight display names and slugs from a small manifest. [WebAssembly](../web/src/lib.rs) exposes the embedded font's `meta` table and reads each glyph's outline and advance. [JavaScript](../web/site/sifm.js) resolves each slug through `SIFM.icons`. The subset contains only the selected mappings and keeps the same 600-unit cell as the full font.
 
 - **Bluetooth** occupies one cell. The following letter moves one column left.
 - **Go** occupies five cells. The following letter moves three columns right.

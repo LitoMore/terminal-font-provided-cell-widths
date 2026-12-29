@@ -1,24 +1,83 @@
 """Render the Simple Icons Code 7 samples with explicit, single-row OSC 66."""
 
-import sys
+import argparse
+import json
+import re
 from pathlib import Path
 
 FONT = Path(__file__).resolve().parents[1] / "font/SimpleIconsCode7-Regular.ttf"
-ICONS = ("Bluetooth", "GitHub", "Android", "Arduino", "Go", "Audi", "AMD", "AMG")
+ICONS = {
+    "Bluetooth": "bluetooth",
+    "GitHub": "github",
+    "Android": "android",
+    "Arduino": "arduino",
+    "Go": "go",
+    "Audi": "audi",
+    "AMD": "amd",
+    "AMG": "amg",
+}
 
 
-def samples():
+def read_sifm(font):
+    """Read the Code 7 grid. Only older builds of this specimen assume half an em."""
+    em = font["head"].unitsPerEm
+    if "meta" not in font or "SIFM" not in font["meta"].data:
+        if em % 2:
+            raise ValueError("Expected a whole half-em step in legacy Code 7")
+        return {"cellWidth": em // 2, "maxCells": 7}
+
+    record = json.loads(font["meta"].data["SIFM"].decode("utf-8"))
+    if not isinstance(record, dict) or record.get("variant") != "code":
+        raise ValueError("Expected a Code font in SIFM")
+    step, limit = record.get("cellWidth"), record.get("maxCells")
+    if (
+        type(record.get("schemaVersion")) is not int
+        or record["schemaVersion"] != 1
+        or record.get("unitsPerEm") != em
+        or type(step) is not int
+        or step <= 0
+        or type(limit) is not int
+        or not 1 <= limit <= 7
+    ):
+        raise ValueError("Invalid or unsupported SIFM grid for Code 7")
+    if "icons" in record and not isinstance(record["icons"], dict):
+        raise ValueError("Invalid SIFM icon map")
+    return record
+
+
+def lookup(font, record, slug):
+    """Resolve the exact catalog slug before looking up the shared glyph."""
+    cmap = font.getBestCmap()
+    if "icons" in record:
+        code = record["icons"].get(slug)
+        if code is None:
+            raise ValueError(f"Unknown icon slug: {slug}")
+        if not isinstance(code, str) or not re.fullmatch(r"U\+[0-9A-F]{4,6}", code):
+            raise ValueError(f"Invalid SIFM code for {slug}")
+        cp = int(code.removeprefix("U+"), 16)
+        if cp not in cmap:
+            raise ValueError(f"Missing character {code} for {slug}")
+    else:
+        # Before SIFM.icons, the eight sample glyphs were named after their slugs.
+        matches = [cp for cp, name in cmap.items() if name == slug]
+        if len(matches) != 1:
+            raise ValueError(f"Cannot identify legacy icon: {slug}")
+        cp = matches[0]
+
+    advance, _ = font["hmtx"][cmap[cp]]
+    width, remainder = divmod(advance, record["cellWidth"])
+    if remainder or not 1 <= width <= record["maxCells"]:
+        raise ValueError(f"Invalid Code 7 advance for {slug}")
+    return chr(cp), width
+
+
+def samples(path=FONT):
     from fontTools.ttLib import TTFont
 
-    with TTFont(FONT) as font:
-        points = {name: cp for cp, name in font.getBestCmap().items()}
-        step = font["head"].unitsPerEm // 2
-        for label in ICONS:
-            name = label.lower()
-            width, remainder = divmod(font["hmtx"][name][0], step)
-            if remainder or not 1 <= width <= 7:
-                raise ValueError(f"Invalid Code 7 advance for {name}")
-            yield label, chr(points[name]), width
+    with TTFont(path) as font:
+        record = read_sifm(font)
+        for label, slug in ICONS.items():
+            yield label, *lookup(font, record, slug)
 
 
 def sized(icon, width):
@@ -50,6 +109,24 @@ def render():
 
 
 if __name__ == "__main__":
-    render()
-    if "--wait" in sys.argv:
-        input("  Press Enter to close. ")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--lookup", metavar="SLUG", help="Print the code point and cell count"
+    )
+    parser.add_argument(
+        "--wait", action="store_true", help="Wait before closing the demo"
+    )
+    args = parser.parse_args()
+    if args.lookup is not None:
+        from fontTools.ttLib import TTFont
+
+        with TTFont(FONT) as font:
+            try:
+                icon, width = lookup(font, read_sifm(font), args.lookup)
+            except ValueError as error:
+                parser.error(str(error))
+        print(f"{args.lookup} U+{ord(icon):04X} w={width}")
+    else:
+        render()
+        if args.wait:
+            input("  Press Enter to close. ")

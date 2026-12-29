@@ -21,10 +21,26 @@ The maintainer suggested shipping recommended widths with the font and letting a
 | How both sides agree | Application can query the terminal | Application sends the chosen width with the text |
 | Reference implementation | Simple Icons Fit and patched Kitty | Simple Icons Code 7 and stock Kitty |
 
+## Where did the 600 come from?
+
+The first version of this demo could read Go's advance of 3,000 units from the font, but both the Python and browser examples divided it by half an em. The font contained the numerator. A reader had to know the denominator in advance.
+
+That worked for Simple Icons Code 7. Its em contains 1,200 design units and the builder uses 600 units for each column. Then the [Simple Icons font generator](https://simpleicons.org/font?style=code&maxCells=7&slug=go) made it possible to match the grid of another font, choose a different starting code point and merge the icons into a text font. A request for a Unicode lookup table raised a practical question. Which of those choices could an application recover from the exported file?
+
+The [`cmap` table](https://learn.microsoft.com/en-us/typography/opentype/spec/cmap) maps characters to glyphs. The [`hmtx` table](https://learn.microsoft.com/en-us/typography/opentype/spec/hmtx) gives their advances and left side bearings. Neither identifies the grid the designer used. An advance of 3,000 units could mean five 600-unit cells or four 750-unit cells. Guessing wrong puts the next character a column away from where the application expects it.
+
+The general idea is to let a font declare the size of a cell once and keep the advances in their usual place. This repository tries that idea with [Simple Icons Font Metadata](SIFM.md), a private `SIFM` record in the OpenType `meta` table. It also records which Simple Icons release and code points the file covers. Another icon family could use the same calculation with its own metadata. Kitty still receives an ordinary OSC 66 request and needs no knowledge of `SIFM`.
+
+## Why keep the slugs?
+
+The original demo reversed the character map and looked up icons by glyph name. That worked for the eight examples, but the full font has 3,478 icon characters and only 3,477 distinct icon glyphs. AtomGit at `U+EAFA` and GitCode at `U+EE64` share the glyph named `atomgit`. Reversing the map silently loses one of the assignments. The web subset goes further and drops glyph names altogether.
+
+The builder now takes the slug and code point from the matching Simple Icons Font catalog before that information is lost. [`SIFM.icons`](SIFM.md#look-up-a-slug) keeps both assignments in the font. An application can start with a slug, and the rest of the width calculation stays the same.
+
 ## Follow one character through the current demo
 
-1. The [font builder](../font/build_code.py) produces Simple Icons Code 7, a local variant of Simple Icons Code. A half em represents one suggested column in this font. This convention is specific to the font and carries no general meaning for other OpenType fonts.
-2. The [demo](../demo/osc66.py) reads the Go glyph’s advance from the OpenType `hmtx` table. Its 3,000 units divided by 600 units per half em give five columns. The [web playground](WEB.md) reads the same values from a subset.
+1. The [font builder](../font/build_code.py) produces Simple Icons Code 7 and writes `cellWidth: 600` into `SIFM` alongside the seven-cell limit.
+2. The [demo](../demo/osc66.py) looks up Go at `U+EE86` and divides its 3,000-unit advance by the declared 600 units per cell. The [web playground](WEB.md) reads the same values from a subset.
 3. The application reserves five columns and sends `w=5`. In the [example with A and B](../README.md#try-it-in-kitty), A occupies column 1, Go occupies columns 2–6, and B begins in column 7. Selecting Go returns one character. The comparison column deliberately chooses two cells for the same glyph.
 
 A remote application could extract the widths it needs at build time and bundle them with its icon definitions. The demo reads a local font at runtime. Neither approach requires a separate profile file or a query to the terminal.
